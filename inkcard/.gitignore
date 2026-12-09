@@ -1,0 +1,23 @@
+# Local SDK path (machine-specific, see README.md)
+local.properties
+
+# Gradle
+.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
+
+# Build outputs
+build/
+*/build/
+out/
+
+# Android Studio
+*.iml
+.idea/
+*.iws
+*.ipr
+.DS_Store
+
+# Signing secrets (if release signing is added later)
+*.jks
+*.keystore

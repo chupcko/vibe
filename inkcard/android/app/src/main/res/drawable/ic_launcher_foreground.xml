@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- e-ink card with stripes in the card's own colors -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M30,33 a7,7 0 0 1 7,-7 h34 a7,7 0 0 1 7,7 v42 a7,7 0 0 1 -7,7 h-34 a7,7 0 0 1 -7,-7 z" />
+    <path
+        android:fillColor="#FFFFFF00"
+        android:pathData="M37,37 h34 v7 h-34 z" />
+    <path
+        android:fillColor="#FFFF0000"
+        android:pathData="M37,48 h34 v7 h-34 z" />
+    <path
+        android:fillColor="#FF0000FF"
+        android:pathData="M37,59 h34 v7 h-34 z" />
+</vector>
