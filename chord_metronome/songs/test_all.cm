@@ -1,0 +1,30 @@
+@ countin = 1
+@ loop = false
+# Test All
+# this second title line is ignored
+tempo = 120
+time = 4/4
+: Intro
+C | Am | F | G
+Dm G7 | C C#o |
+$ tempo = 140
+: Verse
+(Dm)2 Am Gm | C
+Dm G7 Am | C
+$ time = 3+2+2/8
+: Odd
+Am | G | F | E
+{
+  Dm | C
+  Em | Am
+} 2
+: Outro
+$ time = 3/4
+C | G
+{
+  Am | F
+  {
+    Dm | G7
+  } 2
+  C | G
+} 2

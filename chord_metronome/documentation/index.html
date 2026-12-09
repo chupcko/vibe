@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chord Metronome song file guide (.cm)</title>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .doc { width: min(760px, 100% - 40px); margin: 0 auto; padding: 16px 20px 40px 20px; }
+    .doc h1 { font-size: 26px; margin: 12px 0 4px 0; }
+    .doc h2 { font-size: 19px; margin: 28px 0 6px 0; }
+    .doc p, .doc li { font-size: 15px; line-height: 1.55; }
+    .doc pre {
+      background: var(--box);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 14px;
+      overflow-x: auto;
+    }
+    .doc code { font-size: 14px; }
+    .doc table { border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+    .doc th, .doc td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+    .doc nav ul { padding-left: 20px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main class="doc">
+    <h1>Chord Metronome song file guide (<code>.cm</code>)</h1>
+    <p>
+      A song is a plain UTF-8 text file. Song files live in the
+      <code>songs</code> folder and end with <code>.cm</code>. After adding
+      or renaming a file, run <code>python3 build_index.py</code> to rebuild
+      <code>songs/index.json</code>; the page lists the songs by title.
+      A song can also be loaded by pasting its text and pressing
+      <strong>Load</strong>, by opening a local file with
+      <strong>Upload</strong>, or by fetching it from a URL
+      (the remote server must allow reads).
+      The song list on the main page can be filtered with the search box.
+    </p>
+    <nav aria-label="Contents">
+      <ul>
+        <li><a href="#minimal">Minimal song</a></li>
+        <li><a href="#title">Title</a></li>
+        <li><a href="#tempo">Tempo</a></li>
+        <li><a href="#time">Time signature and beat groups</a></li>
+        <li><a href="#sections">Section labels</a></li>
+        <li><a href="#rows">Rows and bars</a></li>
+        <li><a href="#chords">Chords inside a bar</a></li>
+        <li><a href="#settings">Settings lines</a></li>
+        <li><a href="#loops">Loops</a></li>
+        <li><a href="#header">Header lines</a></li>
+        <li><a href="#full">Full example, line by line</a></li>
+        <li><a href="#rules">Edge cases and rules</a></li>
+        <li><a href="#screen">How it looks while playing</a></li>
+      </ul>
+    </nav>
+
+    <h2 id="minimal">Minimal song</h2>
+    <pre># My Song
+$ tempo = 120 time = 4/4
+C | Am | F | G</pre>
+    <p>
+      One title, one settings line, one row of four bars. Each bar holds
+      four beats and sounds its chord on every beat.
+    </p>
+
+    <h2 id="title">Title</h2>
+    <p>
+      A line starting with <code>#</code> sets the song title. Only the
+      first one counts; every other <code>#</code> line is ignored.
+      Songs without any title line are listed under their file name.
+    </p>
+
+    <h2 id="tempo">Tempo</h2>
+    <p>
+      <code>tempo = N</code> sets the default tempo in beats per minute,
+      either on its own line or inside a <code>$</code> line.
+      Values are clamped to 30&ndash;240. The tempo stays in effect for
+      following rows until another tempo line changes it, and it can still
+      be adjusted in the UI while playing. Without any tempo line the song
+      plays at 120&nbsp;BPM.
+    </p>
+
+    <h2 id="time">Time signature and beat groups</h2>
+    <p>
+      <code>time = 4/4</code> sets four beats per bar. The top number is
+      what counts: each bar holds that many beats. The signature is shown
+      in the UI and cannot be edited there. Without any time line the song
+      plays in 4/4.
+    </p>
+    <p>
+      Meters with unequal beats use groups: <code>time = 3+2+2/8</code>
+      means seven beats per bar grouped 3+2+2. The bar starts with a big
+      accent (V), each later group starts with a small accent (M), and the
+      remaining beats are plain clicks (a). So 3+2+2 counts VaaMaMa.
+      Group starts are also marked with a stronger tick under the bar.
+    </p>
+
+    <h2 id="sections">Section labels</h2>
+    <p>
+      A line starting with <code>:</code> starts a section, for example
+      <code>: Verse</code>. The label is drawn as a heading above its rows
+      and takes no time itself.
+    </p>
+
+    <h2 id="rows">Rows and bars</h2>
+    <p>
+      Each other line is one row. <code>|</code> splits the row into bars:
+      a row shows exactly as many bars as the line has, so
+      <code>Am | C</code> shows two boxes. An empty bar is written by
+      leaving a cell blank, for example <code>C | | E</code> has an empty
+      middle bar. A trailing <code>|</code> adds one more empty bar.
+      A row whose bars are all empty still draws its blank boxes but takes
+      no time.
+    </p>
+
+    <h2 id="chords">Chords inside a bar</h2>
+    <p>
+      Chords inside a bar are separated by spaces. They split the bar
+      into shares of its time and are divided by a dashed line:
+    </p>
+    <table>
+      <tr><th>Written</th><th>Share of the bar</th></tr>
+      <tr><td><code>Dm</code></td><td>whole bar</td></tr>
+      <tr><td><code>Dm G7</code></td><td>half each</td></tr>
+      <tr><td><code>Dm G7 Am</code></td><td>a third each</td></tr>
+      <tr><td><code>(Dm)2 Am Gm</code></td><td>1/2 + 1/4 + 1/4</td></tr>
+    </table>
+    <p>
+      A number in parentheses sets a chord's weight as a share of the whole
+      bar: <code>(Dm)2</code> holds <code>Dm</code> for twice as long as a
+      plain chord. Plain chords each weigh 1 and share the remaining bar
+      equally. <code>(Dm)</code> without a number weighs 1, like a plain
+      chord. Chord names cannot contain spaces.
+    </p>
+
+    <h2 id="settings">Settings lines</h2>
+    <p>
+      A line starting with <code>$</code> holds settings for the rows that
+      follow it, for example <code>$ tempo = 140</code> or
+      <code>$ time = 3/4</code>. Several pairs fit on one line:
+      <code>$ tempo = 120 time = 4/4</code>. Settings stay in effect until
+      another settings line changes them, including across and inside loops:
+      a <code>$</code> line inside a loop body runs on every pass.
+    </p>
+
+    <h2 id="loops">Loops</h2>
+    <p>
+      A <code>{</code> line opens a block and <code>} N</code> closes it,
+      repeating its rows N times. Blocks nest: an inner block repeats fully
+      on every pass of the outer block.
+    </p>
+    <pre>{
+  C | G
+  {
+    Am | F
+  } 2
+  Dm | G7
+} 2</pre>
+    <p>
+      The loop above plays C&nbsp;|&nbsp;G, then Am&nbsp;|&nbsp;F twice,
+      then Dm&nbsp;|&nbsp;G7, and the whole thing twice.
+      A loop without a number repeats once. Loops are drawn once and marked
+      with <code>&times;N</code>; while playing, the badge shows the live
+      pass, for example 2/3.
+    </p>
+
+    <h2 id="header">Header lines</h2>
+    <p>
+      Lines starting with <code>@</code> only count before the first row.
+      Later <code>@</code> lines are ignored. Two commands exist:
+    </p>
+    <table>
+      <tr><th>Written</th><th>Meaning</th></tr>
+      <tr><td><code>@ countin = 2</code></td><td>two count-in bars before the song, shown as an empty Count-in section</td></tr>
+      <tr><td><code>@ loop = true</code></td><td>restart at the end (<code>false</code> turns it off)</td></tr>
+    </table>
+    <p>
+      Without <code>@ countin</code> there is no count-in and its checkbox
+      stays off and disabled. With it, the Count-in checkbox starts on and
+      can turn the count-in section off. Without
+      <code>@&nbsp;loop</code> the Loop checkbox is left as it is.
+    </p>
+
+    <h2 id="full">Full example, line by line</h2>
+    <p>
+      The song below uses every feature. It plays one count-in bar, then
+      4/4, 7/8 and 3/4 sections with plain, weighted and looped rows:
+    </p>
+    <pre>@ countin = 1
+@ loop = false
+# Test All
+# this second title line is ignored
+tempo = 120
+time = 4/4
+: Intro
+C | Am | F | G
+Dm G7 | C C#o |
+$ tempo = 140
+: Verse
+(Dm)2 Am Gm | C
+$ time = 3+2+2/8
+: Odd
+Am | G | F | E
+{
+  Dm | C
+  Em | Am
+} 2
+: Outro
+$ time = 3/4
+C | G
+{
+  Am | F
+  {
+    Dm | G7
+  } 2
+  C | G
+} 2</pre>
+    <ul>
+      <li>Lines 1&ndash;2 turn one count-in bar on and looping off.</li>
+      <li>Line 4 is ignored: only the first <code>#</code> line is the title.</li>
+      <li>Line 9 ends with an empty bar after the trailing <code>|</code>.</li>
+      <li>Line 12 holds <code>Dm</code> for two beats, <code>Am</code> and <code>Gm</code> for one each.</li>
+      <li>Lines 16&ndash;19 repeat two rows twice; lines 23&ndash;29 nest one loop inside another.</li>
+    </ul>
+
+    <h2 id="rules">Edge cases and rules</h2>
+    <ul>
+      <li>Blank lines are skipped.</li>
+      <li>A line that matches nothing (for example a mistyped command) becomes a row, so a typo shows up as a bar instead of failing silently.</li>
+      <li>A row whose bars are all empty still draws its blank boxes but takes no time.</li>
+      <li>With looping on, the count-in section repeats on every pass, like any other written bars.</li>
+      <li>The index lists a song under its first <code>#</code> line, or under its file name when the file has no title.</li>
+    </ul>
+
+    <h2 id="screen">How it looks while playing</h2>
+    <ul>
+      <li>The bar being played is green; the thin line along its bottom fills as its beats pass.</li>
+      <li>The chord box being sounded is green; the dashed line splits chords sharing a bar.</li>
+      <li>Ticks divide each bar into beats; a stronger tick marks each beat-group start.</li>
+      <li>The time display shows the meter of the bar being played.</li>
+      <li>Space plays and stops, 0 rewinds and plays from the beginning, Left/Right move one bar, Shift+Left/Right jump rows, +/&#8209; change the tempo. Clicking a bar jumps to it.</li>
+    </ul>
+  </main>
+</body>
+</html>

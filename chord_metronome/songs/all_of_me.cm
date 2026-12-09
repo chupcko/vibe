@@ -1,0 +1,14 @@
+# All of Me
+$ tempo = 160 time = 4/4
+{
+  : A       
+  C6      |         | E7      |
+  A7      |         | Dm6     |
+  E7      |         | Am6     |
+  D7      |         | Dm      | G7
+  : B
+  C6      |         | E7      |
+  A7      |         | Dm6     |
+  F6      | Fm6     | C6      | A7
+  Dm7     | G7      | C6  C#o | Dm7 G7
+} 10

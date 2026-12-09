@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chord Metronome v3</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Chord Metronome (20261119) by Goran <a href="https://chupcko.org">"CHUPCKO"</a> Lazi&#x0107; <a class="doc-link" href="documentation/">Documentation</a></h1>
+  </header>
+
+  <main>
+    <section id="controls" class="controls" aria-label="Playback controls">
+      <div class="control-row">
+        <button id="rewind" type="button" title="Back to the beginning (0)">Rewind</button>
+      <button id="playStop" type="button">Play</button>
+
+        <label class="field">
+          <span>Tempo (BPM)</span>
+          <input id="tempo" type="number" min="30" max="240" step="1" value="120">
+        </label>
+        <input id="tempoSlider" type="range" min="30" max="240" step="1" value="120" aria-label="Tempo slider">
+
+        <div class="field">
+          <span>Time signature</span>
+          <span id="timeSigView">4/4</span>
+        </div>
+
+        <label class="check">
+          <input id="loop" type="checkbox">
+          <span>Loop (restart at the end)</span>
+        </label>
+
+        <label class="check">
+          <input id="countin" type="checkbox">
+          <span>Count-in</span>
+        </label>
+
+        <button id="clearSong" type="button">Clear song</button>
+      </div>
+    </section>
+
+    <section aria-label="Beats">
+      <h2 id="songTitle" hidden></h2>
+      <div id="bars" class="bars"></div>
+    </section>
+
+    <section id="songSection" class="song" aria-label="Song input">
+      <h3>Songs:</h3>
+      <div class="row">
+        <input id="urlPick" type="url" placeholder="https://example.com/song.cm" spellcheck="false">
+        <button id="loadUrl" type="button">Load URL</button>
+        <label class="file">
+          Upload
+          <input id="filePick" type="file" accept=".cm" hidden>
+        </label>
+      </div>
+      <textarea id="songText" cols="160" rows="40" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="apply" type="button">Load</button>
+      </div>
+      <p><a href="#preload">Preload songs</a></p>
+      <h3 id="preload">Preload songs:</h3>
+      <input id="songSearch" type="search" placeholder="Filter songs" aria-label="Filter songs">
+      <div id="songList" class="song-list"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

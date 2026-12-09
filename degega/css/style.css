@@ -1,0 +1,311 @@
+:root {
+  --color-page-background: #ffffff;
+  --color-text: #1a1a1a;
+  --color-border: #dddddd;
+  --color-toolbar-background: #fafafa;
+  --color-button-background: #f0f0f0;
+  --color-button-background-hover: #e0e0e0;
+  --color-button-border: #cccccc;
+  --color-dialog-backdrop: rgba(0, 0, 0, 0.3);
+  --color-given: #000000;
+  --color-selected: #d6336c;
+  --color-solution: #22c55e;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-page-background);
+  color: var(--color-text);
+  font-family: system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+}
+
+degega-game {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.degega-toolbar {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--color-toolbar-background);
+}
+
+.degega-solved-indicator {
+  margin-left: auto;
+  color: var(--color-solution);
+  font-weight: bold;
+}
+
+.degega-level-title {
+  position: absolute;
+  top: 56px;
+  right: 16px;
+  max-width: 280px;
+  padding: 10px 14px;
+  background: var(--color-page-background);
+  border: 1px solid var(--color-button-border);
+  border-radius: 8px;
+  font-size: 0.9em;
+  font-weight: bold;
+}
+.degega-task-text {
+  position: absolute;
+  top: 56px;
+  left: 16px;
+  max-width: 280px;
+  padding: 10px 14px;
+  background: var(--color-page-background);
+  border: 1px solid var(--color-button-border);
+  border-radius: 8px;
+  font-size: 0.9em;
+}
+.degega-task-text:empty {
+  display: none;
+}
+
+.degega-view-readout {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  padding: 6px 10px;
+  background: var(--color-page-background);
+  border: 1px solid var(--color-button-border);
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 0.8em;
+}
+.degega-view-readout[hidden] {
+  display: none;
+}
+
+.degega-btn {
+  background: var(--color-button-background);
+  color: var(--color-text);
+  border: 1px solid var(--color-button-border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.degega-btn:hover {
+  background: var(--color-button-background-hover);
+}
+.degega-btn.solved {
+  background: #ddf3e4;
+  border-color: #a9dfc0;
+}
+.degega-btn.solved:hover {
+  background: #d2eedd;
+}
+
+.degega-dialog {
+  max-width: 480px;
+  border: 1px solid var(--color-button-border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  font-family: system-ui, sans-serif;
+  color: var(--color-text);
+}
+.degega-dialog::backdrop {
+  background: var(--color-dialog-backdrop);
+}
+.degega-dialog h2 {
+  margin-top: 0;
+}
+
+.degega-problems-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.degega-selection-view,
+.degega-play-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.degega-selection-view[hidden],
+.degega-play-view[hidden] {
+  display: none;
+}
+
+.degega-selection-view {
+  align-items: stretch;
+  gap: 20px;
+  padding: 24px;
+  overflow: auto;
+}
+
+.degega-selection-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.degega-selection-title {
+  flex: 0 0 auto;
+}
+.degega-selection-title h1 {
+  margin: 0 0 4px 0;
+  font-size: 1.4em;
+}
+.degega-selection-title p {
+  margin: 2px 0;
+  opacity: 0.8;
+}
+
+.degega-selection-view .degega-problems-list {
+  align-self: stretch;
+  width: 100%;
+}
+
+.degega-problems-list .degega-btn {
+  width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+
+.degega-scene {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: block;
+  background: var(--color-page-background);
+}
+
+.given-edge {
+  stroke: var(--color-given);
+  stroke-width: 2;
+  fill: none;
+}
+.given-edge.selected {
+  stroke: var(--color-selected);
+}
+.given-edge.hidden {
+  stroke-dasharray: 6 4;
+}
+
+.given-point {
+  fill: var(--color-page-background);
+  stroke: var(--color-given);
+}
+.vertex-point {
+  fill: transparent;
+  stroke: none;
+}
+.given-point.selected,
+.vertex-point.selected {
+  fill: var(--color-page-background);
+  stroke: var(--color-selected);
+}
+
+.construction-point {
+  fill: var(--color-page-background);
+  stroke: var(--color-given);
+  opacity: 0.5;
+}
+.construction-point.selected {
+  stroke: var(--color-selected);
+  opacity: 1;
+}
+
+.construction-segment {
+  stroke: var(--color-given);
+  opacity: 0.5;
+  stroke-width: 2;
+  fill: none;
+}
+.construction-segment.selected {
+  stroke: var(--color-selected);
+  opacity: 1;
+}
+.construction-segment.hidden {
+  stroke-dasharray: 6 4;
+}
+
+.construction-line {
+  stroke: var(--color-given);
+  opacity: 0.25;
+  stroke-width: 2;
+  fill: none;
+}
+.construction-line.selected {
+  stroke: var(--color-selected);
+  opacity: 1;
+}
+.construction-line.hidden {
+  stroke-dasharray: 6 4;
+}
+
+.given-edge.solution,
+.construction-segment.solution {
+  stroke: var(--color-solution);
+  opacity: 1;
+  stroke-width: 2;
+}
+.goal-segment {
+  stroke: var(--color-solution);
+  opacity: 1;
+  stroke-width: 2;
+  fill: none;
+  pointer-events: none;
+}
+.goal-segment.hidden {
+  stroke-dasharray: 6 4;
+}
+.construction-line.solution {
+  stroke: var(--color-solution);
+  opacity: 0.5;
+}
+
+.given-point.solution,
+.vertex-point.solution,
+.construction-point.solution {
+  fill: var(--color-page-background);
+  stroke: var(--color-solution);
+  opacity: 1;
+}
+
+.goal-polygon {
+  fill: var(--color-solution);
+  fill-opacity: 0.1;
+  stroke: none;
+  pointer-events: none;
+}
+
+.given-plane-polygon {
+  fill: var(--color-given);
+  fill-opacity: 0.12;
+  stroke: none;
+  pointer-events: none;
+}
+
+.degega-layer-debug {
+  pointer-events: none;
+}
+.debug-hit-area-point {
+  fill: rgba(255, 193, 7, 0.35);
+  stroke: none;
+}
+.debug-hit-area-line {
+  fill: none;
+  stroke: rgba(255, 193, 7, 0.35);
+  stroke-width: 10;
+}
+

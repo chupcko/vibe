@@ -1,0 +1,23 @@
+@ countin = 1
+# Song 12
+$ tempo = 100 time = 4/4
+: Intro
+{
+  Dm D7 | Am
+} 3
+: Verse A
+{
+  Am | F | G | C
+  $ time = 3/4
+  Bb7 | D0
+  $ time = 4/4
+  C | F | G | C
+} 2
+: Bridge
+{
+  C | G
+  {
+    Am | F
+  } 2
+  Dm | G7
+} 2
