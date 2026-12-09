@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Cube Chase - Ground Cars</title>
+<link rel="stylesheet" href="index.css?v=24">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div id="hud">
+    <div class="hud-row">
+      <span class="hud-label">Score</span>
+      <span id="score" class="hud-value">0</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">Cubes</span>
+      <span id="cubes" class="hud-value">4</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">Speed</span>
+      <span id="speed" class="hud-value">0 km/h</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">Alt</span>
+      <span id="alt" class="hud-value">0 m</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">Damage</span>
+      <span id="damage" class="hud-value">0 / 100</span>
+    </div>
+    <div class="hud-row">
+      <span class="hud-label">Rocket fuel</span>
+      <span id="fuel" class="hud-value">locked</span>
+    </div>
+  </div>
+  <div id="help">
+    <strong>Drive:</strong> W A S D or Arrows &middot; <strong>Brake:</strong> Ctrl &middot; <strong>Jump:</strong> Space, double Space = higher &middot; <strong>Shop:</strong> Enter &middot; <strong>Restart:</strong> R &middot; <strong>Fly:</strong> hold Shift to rise (rockets unlock at max upgrades) &middot; <strong>Camera:</strong> hold C + steer to orbit (auto behind when moving)
+  </div>
+  <div id="start-card">
+    <h1>Cube Chase</h1>
+    <p>Chase the orange ground cubes for 1 point, the blue air cubes for 2 points and the green high cubes for 5 points. Blue cubes fly too high to grab from the ground, and green cubes need jump upgrades from the shop. A striped wall blocks the middle: hit the ramp with speed to fly over it, double-jump it, or drive around. Clearing it without touching it pays 10 points. A closed gray box (300x300, 100 high) rings the center: fly over the top, then roam the whole 900 m cube. A white cube waits far to the east outside the box: touch it to finish the game. The outer walls are lethal: one touch wrecks the car. Steering only works on the ground.</p>
+    <p class="keys">W / Up = gas &nbsp; S / Down / Ctrl = brake &nbsp; A D / Left Right = steer &nbsp; Space = jump, double Space = higher &nbsp; Enter = shop</p>
+    <p class="keys">Max every shop upgrade to unlock four lift rockets: hold Shift to rise straight up like a drone, release to come down. Fuel drains while flying, the ceiling is 900 m and the outer walls kill on touch. Without rockets, gas does nothing mid-air, and slamming into the ground after flight damages the car. Hold C and steer to look around the car.</p>
+    <button id="start-btn" type="button">Start driving</button>
+  </div>
+  <div id="damage-flash" hidden></div>
+  <div id="cheat-toast" hidden>Cheat mode: +1000 points</div>
+  <button id="shop-btn" type="button">Shop (Enter)</button>
+  <div id="shop-card" hidden>
+    <h2>Shop</h2>
+    <p class="shop-balance">Points: <span id="shop-score">0</span> &middot; press 1, 2, 3, 4, 5 to buy, Enter or Esc to close</p>
+    <div class="shop-item">
+      <div class="shop-info">
+        <strong>1. High jump</strong>
+        <span id="shop-jump-level" class="shop-level"></span>
+        <span class="shop-desc">Jump 25 percent higher per level. Higher levels reach the green cubes.</span>
+      </div>
+      <button id="buy-jump" type="button">Buy</button>
+    </div>
+    <div class="shop-item">
+      <div class="shop-info">
+        <strong>2. Fast car</strong>
+        <span id="shop-speed-level" class="shop-level"></span>
+        <span class="shop-desc">15 percent more top speed and acceleration per level.</span>
+      </div>
+      <button id="buy-speed" type="button">Buy</button>
+    </div>
+    <div class="shop-item">
+      <div class="shop-info">
+        <strong>3. Quick steering</strong>
+        <span id="shop-handling-level" class="shop-level"></span>
+        <span class="shop-desc">20 percent sharper steering response per level.</span>
+      </div>
+      <button id="buy-handling" type="button">Buy</button>
+    </div>
+    <div class="shop-item">
+      <div class="shop-info">
+        <strong>4. Repair car</strong>
+        <span id="shop-repair-level" class="shop-level"></span>
+        <span class="shop-desc">Restore damage to zero for 10 points.</span>
+      </div>
+      <button id="buy-repair" type="button">Repair</button>
+    </div>
+    <div class="shop-item">
+      <div class="shop-info">
+        <strong>5. Rocket fuel</strong>
+        <span id="shop-fuel-level" class="shop-level"></span>
+        <span class="shop-desc">100 units for 8 points, drains while flying. Unlocks after maxing every upgrade.</span>
+      </div>
+      <button id="buy-fuel" type="button">Buy</button>
+    </div>
+    <button id="shop-close" type="button">Close (Enter)</button>
+  </div>
+  <div id="gameover-card" hidden>
+    <h2 id="gameover-title">Game over</h2>
+    <p><span id="gameover-text">The car is wrecked.</span> Final score: <span id="final-score">0</span></p>
+    <button id="restart-btn" type="button">Restart (R)</button>
+  </div>
+  <div id="touch">
+    <div class="touch-group">
+      <button id="t-left" type="button" aria-label="Steer left">&#9664;</button>
+      <button id="t-right" type="button" aria-label="Steer right">&#9654;</button>
+    </div>
+    <div class="touch-group">
+      <button id="t-jump" type="button" aria-label="Jump">Jump</button>
+      <button id="t-rocket" type="button" aria-label="Rocket flight">Fly</button>
+    </div>
+
+    <div class="touch-group">
+      <button id="t-down" type="button" aria-label="Brake">&#9660;</button>
+      <button id="t-up" type="button" aria-label="Gas">&#9650;</button>
+    </div>
+  </div>
+  <div id="error-box" hidden></div>
+</div>
+<script type="module" src="index.js?v=24"></script>
+</body>
+</html>

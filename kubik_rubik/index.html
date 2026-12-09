@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>КУБИК РУБИК</title>
+<link rel="stylesheet" href="index.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <h1>КУБИК РУБИК</h1>
+    <div id="controls">
+      <button id="btn-shuffle" type="button">Shuffle</button>
+      <button id="btn-solve" type="button">Solve</button>
+      <button id="btn-reset" type="button">Reset</button>
+      <button id="btn-moves" type="button">Reset moves</button>
+      <button id="btn-view" type="button">Reset view</button>
+      <button id="btn-pink" type="button">Pink mode</button>
+      <span id="size-label">Size</span>
+      <div id="size-row" role="group" aria-label="Cube size">
+        <button type="button" data-size="2">2</button>
+        <button type="button" data-size="3" class="sel" disabled>3</button>
+        <button type="button" data-size="4">4</button>
+        <button type="button" data-size="5">5</button>
+        <button type="button" data-size="6">6</button>
+        <button type="button" data-size="7">7</button>
+      </div>
+    </div>
+    <div id="info">
+      <span id="status">Solved</span>
+      <span id="moves">Moves: 0</span>
+    </div>
+    <p id="hint">Drag outside the cube to orbit. Drag a sticker to turn that layer, middle layer included. Hold Ctrl to peek behind. Hold Shift while turning for a double turn. Pink mode turns the whole cube pink. Press Space to reset the view.</p>
+    <p id="sig">© 2026 Goran "<a href="https://chupcko.org/">CHUPCKO</a>" Lazić · v1</p>
+  </header>
+  <div id="scene"><div id="solved-banner" hidden></div></div>
+  <div id="error" hidden></div>
+</div>
+<script src="lib/cube.js"></script>
+<script src="lib/solve.js"></script>
+<script type="module" src="index.js"></script>
+</body>
+</html>

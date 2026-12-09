@@ -1,0 +1,88 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+body {
+  background: #0c1220;
+  color: #eef2f7;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+#app { position: fixed; inset: 0; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+#flash {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at center, rgba(255,0,0,0) 40%, rgba(255,30,30,0.55) 100%);
+  transition: opacity 120ms linear;
+}
+#flash.on { opacity: 1; }
+
+#hud {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center;
+  padding: 8px 12px; font-size: 14px; line-height: 1.2;
+  background: rgba(8, 12, 24, 0.62); backdrop-filter: blur(3px);
+  pointer-events: none; z-index: 5;
+}
+.hud-item { display: flex; gap: 6px; align-items: baseline; white-space: nowrap; }
+.hud-label { opacity: 0.7; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.hud-value { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+#toasts {
+  position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 6px; align-items: center;
+  z-index: 6; pointer-events: none; width: min(92vw, 560px);
+}
+.toast {
+  background: rgba(10, 16, 30, 0.88); border: 1px solid #3a5a8c;
+  border-radius: 8px; padding: 7px 12px; font-size: 14px; text-align: center;
+  animation: toast-in 160ms ease-out;
+}
+@keyframes toast-in { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.card {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(92vw, 520px); max-height: 86vh; overflow: auto;
+  background: rgba(10, 16, 30, 0.93); border: 1px solid #3a5a8c; border-radius: 12px;
+  padding: 18px 20px; z-index: 10;
+}
+.card h1, .card h2 { margin: 0 0 8px 0; }
+.card p { margin: 8px 0; }
+.card ul { margin: 8px 0; padding-left: 20px; }
+.card li { margin: 4px 0; }
+.card button {
+  display: inline-block; margin-top: 10px; padding: 10px 16px; font-size: 16px;
+  font-weight: 700; color: #081020; background: #7fd4ff; border: 0; border-radius: 8px;
+  cursor: pointer;
+}
+.card button:hover { background: #a8e4ff; }
+.hidden { display: none !important; }
+.levels { color: #ffd76a; letter-spacing: 2px; }
+.cost { color: #9fe6a0; }
+
+#touch {
+  position: absolute; left: 0; right: 0; bottom: 30px;
+  display: flex; justify-content: center; gap: 10px; z-index: 5;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+#touch button {
+  min-width: 62px; min-height: 52px; padding: 10px 12px; font-size: 15px; font-weight: 800;
+  color: #eef2f7; background: rgba(30, 50, 90, 0.55); border: 1px solid #4a76b8;
+  border-radius: 10px; touch-action: none; cursor: pointer;
+}
+#touch button.held { background: rgba(127, 212, 255, 0.75); color: #081020; }
+
+#help {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+  padding: 5px 10px; font-size: 12.5px; text-align: center;
+  background: rgba(8, 12, 24, 0.62); pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  #hud { font-size: 12px; gap: 4px 10px; }
+  #touch { bottom: 34px; flex-wrap: wrap; }
+  .card { padding: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+  #flash { transition: none; }
+}

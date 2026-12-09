@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Cube Chase — Three.js Driving Game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="index.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div id="flash"></div>
+
+  <header id="hud" aria-label="Game status">
+    <div class="hud-item"><span class="hud-label">Score</span><span id="hudScore" class="hud-value">0</span></div>
+    <div class="hud-item"><span class="hud-label">Cubes</span><span id="hudCubes" class="hud-value">0</span></div>
+    <div class="hud-item"><span class="hud-label">Speed</span><span id="hudSpeed" class="hud-value">0 km/h</span></div>
+    <div class="hud-item"><span class="hud-label">Altitude</span><span id="hudAlt" class="hud-value">0 m</span></div>
+    <div class="hud-item"><span class="hud-label">Damage</span><span id="hudDamage" class="hud-value">0/100</span></div>
+    <div class="hud-item"><span class="hud-label">Rocket fuel</span><span id="hudFuel" class="hud-value">0</span></div>
+    <div class="hud-item"><span class="hud-label">Rocket</span><span id="hudRocket" class="hud-value">LOCKED</span></div>
+  </header>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <section id="startCard" class="card" role="dialog" aria-label="How to play">
+    <h1>Cube Chase</h1>
+    <p>Grab cubes inside the gray box, jump the striped wall for +10, then fly out and touch the glowing white finish cube at (250, 0).</p>
+    <ul>
+      <li><strong>WASD / arrows:</strong> drive and steer (ground only, needs motion)</li>
+      <li><strong>Space:</strong> jump, <strong>double-Space:</strong> higher jump</li>
+      <li><strong>Ctrl:</strong> brake, <strong>R:</strong> restart, <strong>Enter:</strong> shop</li>
+      <li>Note: Ctrl+W closes the browser tab (browser reserved) — lift W before touching Ctrl, or brake with S.</li>
+      <li><strong>Shift (hold):</strong> rocket flight (unlock: max Jump + Speed + Steering)</li>
+      <li><strong>C + A/D:</strong> orbit camera while stopped</li>
+      <li>Cubes: orange = 1, blue (4.5 m) = 2, green (9 m) = 5. Red outer walls = instant wreck.</li>
+    </ul>
+    <button id="startBtn" type="button">Start driving</button>
+  </section>
+
+  <section id="shop" class="card hidden" role="dialog" aria-label="Upgrade shop">
+    <h2>Shop (Enter/Esc closes)</h2>
+    <p>Score: <span id="shopScore">0</span> pts. Press 1-5 to buy.</p>
+    <ul id="shopList">
+      <li data-buy="1"><strong>1</strong> Jump +25%/level <span class="levels" id="lvJump"></span> <span class="cost" id="costJump"></span></li>
+      <li data-buy="2"><strong>2</strong> Speed +15%/level <span class="levels" id="lvSpeed"></span> <span class="cost" id="costSpeed"></span></li>
+      <li data-buy="3"><strong>3</strong> Steering +20%/level <span class="levels" id="lvSteer"></span> <span class="cost" id="costSteer"></span></li>
+      <li data-buy="4"><strong>4</strong> Repair damage to zero <span class="cost">10 pts</span></li>
+      <li data-buy="5"><strong>5</strong> Rocket fuel +100 <span class="cost" id="costFuel">8 pts (repeatable)</span></li>
+    </ul>
+    <button id="shopClose" type="button">Close (Enter/Esc)</button>
+  </section>
+
+  <section id="overCard" class="card hidden" role="dialog" aria-label="Game over">
+    <h2>Wrecked!</h2>
+    <p>Final score: <span id="overScore">0</span></p>
+    <button id="retryBtn" type="button">Restart (R)</button>
+  </section>
+
+  <section id="winCard" class="card hidden" role="dialog" aria-label="You win">
+    <h2>You win!</h2>
+    <p>Final score: <span id="winScore">0</span></p>
+    <button id="winRetryBtn" type="button">Play again (R)</button>
+  </section>
+
+  <nav id="touch" aria-label="Touch controls">
+    <button type="button" data-hold="left" aria-label="Steer left">&#9664;</button>
+    <button type="button" data-hold="gas" aria-label="Gas">GAS</button>
+    <button type="button" data-hold="jump" aria-label="Jump">JUMP</button>
+    <button type="button" data-hold="fly" aria-label="Fly">FLY</button>
+    <button type="button" data-hold="brake" aria-label="Brake">BRK</button>
+    <button type="button" data-hold="right" aria-label="Steer right">&#9654;</button>
+  </nav>
+
+  <footer id="help">WASD drive &middot; Space jump / double jump &middot; Ctrl brake (not with W: closes tab) &middot; Enter shop &middot; Shift fly &middot; C+steer camera &middot; R restart</footer>
+</div>
+<script type="module" src="index.js"></script>
+</body>
+</html>

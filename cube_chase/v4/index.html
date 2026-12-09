@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Cube Chase - Three.js Driving Game</title>
+<link rel="stylesheet" href="index.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="game-container"></div>
+
+<div id="hud">
+  <span>Score: <b id="score">0</b></span>
+  <span>Cubes: <b id="cubes">0</b></span>
+  <span>Speed: <b id="speed">0</b> km/h</span>
+  <span>Alt: <b id="alt">0.0</b> m</span>
+  <span>Damage: <b id="damage">0</b>/100</span>
+  <span>Fuel: <b id="fuel">0</b></span>
+</div>
+
+<div id="help-line">WASD/arrows drive &amp; steer | Space jump/double-jump | Ctrl brake | Shift fly (unlockable) | C+steer orbit cam | Enter shop | R restart | Warning: Ctrl+W closes the browser tab (browser-reserved): lift W before touching Ctrl, or brake with S / the touch button.</div>
+
+<div id="toast-container"></div>
+<div id="flash"></div>
+
+<div id="start-card" class="card">
+  <h1>Cube Chase</h1>
+  <p>Drive inside the gray box (300x300m, 100m walls). Collect cubes: orange ground = 1 pt, blue floating (4.5m) = 2 pts (jump!), green high (9m) = 5 pts (jump upgrades + double jump). Cubes respawn inside the box so scoring never runs dry.</p>
+  <p>Jump the striped wall (at z=-10) via the wedge ramp for a clean +10 pts bonus. Do not touch the wall on that approach.</p>
+  <p>Escape by flying over the gray walls, then touch the glowing white finish cube at (250, 0) to win. Red outer walls at &plusmn;450m wreck you instantly. Max altitude 900m.</p>
+  <p>Controls: WASD/arrows drive (D turns right going forward), steering works on ground while moving. Space jump, double-Space higher jump. Ctrl brakes. Shift (hold) rocket flight after unlock. C + steer orbits camera while stationary. Enter shop, R restart.</p>
+  <p class="warn">Warning: Ctrl+W closes the browser tab (browser-reserved): lift W before touching Ctrl, or brake with S / the touch button.</p>
+  <p>Shop: Jump 1:[6] 2:[12] 3:[20] | Speed 1:[8] 2:[15] 3:[25] | Steering 1:[5] 2:[10] 3:[18] | Repair:[10] | Fuel +100:[8] (key 5, needs rocket unlock). Rockets unlock when Jump, Speed, Steering are all maxed. You start every run with 0 fuel.</p>
+  <button id="start-btn">Start driving</button>
+</div>
+
+<div id="shop" class="card hidden">
+  <h2>Shop (Enter/Esc to close)</h2>
+  <p>Score: <b id="shop-score">0</b></p>
+  <ul>
+    <li><button data-buy="jump">Buy Jump (1)</button> <span id="shop-jump"></span></li>
+    <li><button data-buy="speed">Buy Speed (2)</button> <span id="shop-speed"></span></li>
+    <li><button data-buy="steer">Buy Steering (3)</button> <span id="shop-steer"></span></li>
+    <li><button data-buy="repair">Repair (4)</button> <span id="shop-repair"></span></li>
+    <li><button data-buy="fuel">Buy Fuel +100 (5)</button> <span id="shop-fuel"></span></li>
+  </ul>
+  <p id="shop-msg"></p>
+</div>
+
+<div id="gameover-card" class="card hidden">
+  <h1>Wrecked!</h1>
+  <p>Final score: <b id="final-score-over">0</b></p>
+  <button id="restart-btn-over">Restart (R)</button>
+</div>
+
+<div id="win-card" class="card hidden">
+  <h1>You win!</h1>
+  <p>Final score: <b id="final-score-win">0</b></p>
+  <button id="restart-btn-win">Restart (R)</button>
+</div>
+
+<div id="touch-controls">
+  <div class="tc-left">
+    <button id="btn-left" type="button">Left</button>
+    <button id="btn-right" type="button">Right</button>
+  </div>
+  <div class="tc-right">
+    <button id="btn-gas" type="button">Gas</button>
+    <button id="btn-brake" type="button">Brake</button>
+    <button id="btn-jump" type="button">Jump</button>
+    <button id="btn-fly" type="button">Fly</button>
+  </div>
+</div>
+
+<script type="module" src="index.js"></script>
+</body>
+</html>

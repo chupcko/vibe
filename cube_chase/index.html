@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cube Chase — Prompt Refinement Experiment</title>
+<style>
+  body {
+    margin: 0;
+    padding: 24px;
+    text-align: left;
+    font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    color: #1f1f1f;
+    background: #ffffff;
+  }
+  main {
+    max-width: 760px;
+    margin: 0;
+  }
+  h1 {
+    font-size: 1.6rem;
+    margin: 0 0 12px 0;
+  }
+  h2 {
+    font-size: 1.2rem;
+    margin: 24px 0 8px 0;
+  }
+  p, li {
+    font-size: 1rem;
+  }
+  ul.versions {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0;
+  }
+  ul.versions li {
+    padding: 8px 0;
+    border-top: 1px solid #ddd;
+  }
+  code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.95em;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cube Chase — prompt refinement experiment</h1>
+  <p>
+    Cube Chase is a small 3D browser driving game built with Three.js 0.160.0
+    (CDN import map, no build step, three files: <code>index.html</code>,
+    <code>index.css</code>, <code>index.js</code>). You drive a boxy red car
+    inside a transparent 900 m cube arena, collect orange, blue and green cubes,
+    jump a striped wall with a ramp for bonus points, buy jump, speed, steering
+    and rocket-fuel upgrades in a shop, then fly out of the inner box with
+    rockets and touch the white finish cube to win.
+  </p>
+
+  <h2>The experiment</h2>
+  <p>
+    The goal was to find out how many iterations it takes to turn a working
+    game into a reusable prompt that regenerates the game without fixes.
+  </p>
+  <ol>
+    <li>
+      <strong>V1 — hand-written prompt.</strong> The game was built from my own
+      prompt. When it was finished, I asked the model to write down the
+      reconstruction prompt as <code>query.md</code>.
+    </li>
+    <li>
+      <strong>V2 — generated from the V1 query.</strong> I started a fresh
+      session and generated the game using only the V1 <code>query.md</code>.
+      It worked but needed fixes, so I corrected the query text.
+    </li>
+    <li>
+      <strong>V3 — generated from the corrected query.</strong> I generated the
+      game again from the corrected query, fixed the remaining issues in the
+      game, and wrote the corrected query for V4.
+    </li>
+    <li>
+      <strong>V4 — generated from the V3 query, no fixes needed.</strong>
+      The final version builds cleanly from the stored query and plays as
+      specified.
+    </li>
+  </ol>
+
+  <h2>Versions</h2>
+  <ul class="versions">
+    <li>
+      <strong>V1</strong> — <a href="v1/">play the game</a> —
+      <a href="v1/query.md">query.md</a><br>
+      Original game from the hand-written prompt; query written after the fact.
+    </li>
+    <li>
+      <strong>V2</strong> — <a href="v2/">play the game</a> —
+      <a href="v2/query.md">query.md</a><br>
+      First regeneration; fixes car orientation, uniform red outer walls and
+      rocket takeoff in place.
+    </li>
+    <li>
+      <strong>V3</strong> — <a href="v3/">play the game</a> —
+      <a href="v3/query.md">query.md</a><br>
+      Adds ground grid, steering sanity, Ctrl+W warning, grip and drag tuning,
+      cube respawn, impact-speed damage, fall-damage formula and shop fuel rules.
+    </li>
+    <li>
+      <strong>V4</strong> — <a href="v4/">play the game</a> —
+      <a href="v4/query.md">query.md</a><br>
+      Same specification as V3; clean implementation that needs no correction.
+    </li>
+  </ul>
+  <p>
+    Note: <code>v3/query.md</code> and <code>v4/query.md</code> are identical;
+    that is the stable prompt the experiment converged on.
+  </p>
+</main>
+</body>
+</html>

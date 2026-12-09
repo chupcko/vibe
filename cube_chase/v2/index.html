@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Cube Chase - Three.js Driving Game</title>
+<link rel="stylesheet" href="index.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="game-container"></div>
+
+<div id="hud">
+  <div class="hud-item">Score: <span id="hud-score">0</span></div>
+  <div class="hud-item">Cubes: <span id="hud-cubes">0</span></div>
+  <div class="hud-item">Speed: <span id="hud-speed">0</span> km/h</div>
+  <div class="hud-item">Altitude: <span id="hud-alt">0</span> m</div>
+  <div class="hud-item">Damage: <span id="hud-damage">0</span>/100</div>
+  <div class="hud-item">Fuel: <span id="hud-fuel">50</span></div>
+</div>
+
+<div id="help-line">WASD/Arrows drive | Space jump/double-jump | Ctrl brake | Shift rocket | Enter shop | R restart | C+steer camera</div>
+
+<div id="toasts"></div>
+<div id="flash"></div>
+
+<div id="start-card" class="card">
+  <h1>Cube Chase</h1>
+  <p>Escape the gray box and touch the white finish cube at (250, 0).</p>
+  <ul>
+    <li>Drive with WASD / Arrows. Steering works on the ground while moving.</li>
+    <li>Space: jump, double-Space: higher jump. Ctrl: brake. R: restart.</li>
+    <li>Ramp before the striped wall launches you over it. Clean jump: +10.</li>
+    <li>Orange cubes: 1 pt (ground). Blue: 2 pts at 4.5 m (jump). Green: 5 pts at 9 m (upgraded double jump).</li>
+    <li>Gray box walls (100 m high) only open at the top. Outer red-gray walls at +/-450 m wreck instantly.</li>
+    <li>Shop with Enter: keys 1-5 buy Jump, Speed, Steering, Repair, Fuel.</li>
+    <li>Max all three upgrades to unlock rocket flight (hold Shift, ~7 m/s up, fuel 12/s).</li>
+    <li>Cheat: type F2, C, H, P in order for +1000.</li>
+  </ul>
+  <button id="start-btn">Start driving</button>
+</div>
+
+<div id="shop-card" class="card hidden">
+  <h2>Shop (Enter to close)</h2>
+  <div id="shop-items"></div>
+  <p>Press 1-5 to buy. Score is currency.</p>
+</div>
+
+<div id="end-card" class="card hidden">
+  <h1 id="end-title">Game Over</h1>
+  <p id="end-text"></p>
+  <button id="restart-btn">Restart (R)</button>
+</div>
+
+<div id="touch-controls">
+  <div class="touch-group">
+    <button class="touch-btn" id="t-left" type="button">Left</button>
+    <button class="touch-btn" id="t-right" type="button">Right</button>
+  </div>
+  <div class="touch-group">
+    <button class="touch-btn" id="t-gas" type="button">Gas</button>
+    <button class="touch-btn" id="t-brake" type="button">Brake</button>
+    <button class="touch-btn" id="t-jump" type="button">Jump</button>
+    <button class="touch-btn" id="t-fly" type="button">Fly</button>
+  </div>
+</div>
+
+<script type="module" src="index.js"></script>
+</body>
+</html>

@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morse Code Trainer</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171f30; --panel2:#1d273b; --line:#2b3652;
+    --text:#e7ecf7; --muted:#93a0bd; --accent:#4fd1a5; --accent2:#5b9dff;
+    --bad:#ff6b6b; --good:#4fd1a5; --warn:#ffcb6b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    padding:24px; line-height:1.4;
+  }
+  h1{font-size:1.5rem; margin:0 0 4px}
+  .sub{color:var(--muted); margin:0 0 20px; font-size:.95rem}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start}
+  @media (max-width:920px){ .grid{grid-template-columns:1fr} }
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:18px 20px;
+  }
+  .card h2{margin:0 0 12px; font-size:1.1rem; display:flex; align-items:center; gap:8px}
+  .row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0}
+  label{color:var(--muted); font-size:.85rem}
+  input[type=range]{accent-color:var(--accent2); width:160px}
+  input[type=text], input[type=number], textarea{
+    background:var(--panel2); border:1px solid var(--line); color:var(--text);
+    border-radius:8px; padding:8px 10px; font-size:1rem; font-family:inherit;
+  }
+  textarea{width:100%; min-height:64px; resize:vertical}
+  input[type=text]{width:100%}
+  button{
+    background:var(--accent2); color:#08101f; border:none; border-radius:8px;
+    padding:9px 16px; font-weight:600; cursor:pointer; font-size:.92rem;
+  }
+  button.secondary{background:var(--panel2); color:var(--text); border:1px solid var(--line)}
+  button.stop{background:var(--bad); color:#20080a}
+  button:disabled{opacity:.5; cursor:not-allowed}
+  .pill{
+    display:inline-block; background:var(--panel2); border:1px solid var(--line);
+    border-radius:999px; padding:4px 12px; font-size:.85rem; color:var(--muted);
+  }
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .morse-live{
+    font-size:1.6rem; letter-spacing:3px; min-height:2.2rem; color:var(--accent);
+    background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+    padding:10px 14px; word-break:break-all;
+  }
+  .decoded{
+    font-size:1.3rem; min-height:1.8rem; background:var(--panel2);
+    border:1px solid var(--line); border-radius:10px; padding:10px 14px;
+  }
+  .score{display:flex; gap:16px; font-size:.95rem}
+  .score b{font-size:1.15rem}
+  .ok{color:var(--good)} .no{color:var(--bad)}
+  .feedback{font-size:1.3rem; letter-spacing:1px; word-break:break-all}
+  .feedback .c-ok{color:var(--good)}
+  .feedback .c-no{color:var(--bad); text-decoration:underline}
+  .switch-row{display:flex; align-items:center; gap:8px}
+  details{margin-top:18px}
+  summary{cursor:pointer; color:var(--muted)}
+  table.ref{border-collapse:collapse; margin-top:10px; font-size:.85rem}
+  table.ref td{padding:3px 10px; border-bottom:1px solid var(--line)}
+  .status{font-size:.85rem; color:var(--muted); min-height:1.1em}
+  .kbd{
+    display:inline-block; border:1px solid var(--line); border-bottom-width:3px;
+    border-radius:6px; padding:2px 8px; background:var(--panel2); font-family:ui-monospace,monospace;
+  }
+  .flash{ outline:2px solid var(--accent) }
+
+  .overlay{
+    display:none; position:fixed; inset:0; background:var(--bg);
+    z-index:1000; padding:0; margin:0;
+  }
+  .overlay.open{ display:flex }
+  .cheat-panel{
+    background:var(--panel); border:none; border-radius:0;
+    width:100vw; height:100vh; max-width:none; max-height:none;
+    overflow:hidden; display:flex; flex-direction:column;
+    padding:16px 24px; box-sizing:border-box;
+  }
+  .cheat-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex:0 0 auto}
+  .cheat-body{
+    display:grid; grid-template-columns:minmax(280px,420px) 1fr; gap:24px;
+    align-items:start; flex:1 1 auto; min-height:0;
+  }
+  .cheat-body > div{ display:flex; flex-direction:column; min-height:0; height:100% }
+  @media (max-width:900px){ .cheat-body{grid-template-columns:1fr; overflow-y:auto} }
+  #refTable{overflow-y:auto; min-height:0}
+  .tree-wrap{flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center}
+  .tree-wrap svg{display:block; width:100%; height:100%; max-height:100%}
+</style>
+</head>
+<body>
+
+<h1>📡 Morse Code Trainer</h1>
+<p class="sub">The left side plays a sound you need to recognize. The right side listens to your keying (the <span class="kbd">Right Ctrl</span> key) and decodes it into letters. Hold <span class="kbd">Left Ctrl</span> for a cheat sheet.</p>
+
+<div class="grid">
+
+  <!-- ===================== LEFT SIDE: QUIZ / PLAYBACK ===================== -->
+  <div class="card">
+    <h2>🔊 Quiz — recognize the letter</h2>
+
+    <div class="row">
+      <label>Playback speed: <b id="wpmVal">18</b> WPM</label>
+      <input type="range" id="wpm" min="5" max="40" value="18">
+    </div>
+    <div class="row">
+      <label>Tone: <b id="freqVal">600</b> Hz</label>
+      <input type="range" id="freq" min="300" max="1000" step="10" value="600">
+    </div>
+    <div class="row">
+      <label>Volume: <b id="volVal">50</b>%</label>
+      <input type="range" id="vol" min="0" max="100" value="50">
+    </div>
+
+    <hr style="border-color:var(--line); margin:14px 0">
+
+    <h2 style="font-size:1rem">✍️ Type text and hear how it sounds</h2>
+    <div class="row" style="flex-direction:column; align-items:stretch">
+      <input type="text" id="freeText" placeholder="Type anything..." value="SOS">
+      <div class="morse-live mono" id="freeMorsePreview">&nbsp;</div>
+    </div>
+    <div class="row">
+      <button id="playFree">▶ Play</button>
+      <button id="stopFree" class="stop secondary">■ Stop</button>
+      <span class="pill" id="freeStatus">ready</span>
+    </div>
+
+    <hr style="border-color:var(--line); margin:14px 0">
+
+    <h2 style="font-size:1rem">📝 Dictation — hidden random text</h2>
+    <p class="sub" style="margin-top:0">The text is generated randomly and <b>is not shown</b> — you have to recognize it by ear.</p>
+    <div class="row">
+      <label>Number of words: <input type="number" id="dictWords" min="1" max="6" value="2" style="width:60px"></label>
+      <label class="switch-row"><input type="checkbox" id="dictDigits"> include digits</label>
+    </div>
+    <div class="row">
+      <button id="playCustom">🎲 Generate and play</button>
+      <button id="repeatCustom" class="secondary">🔁 Repeat same</button>
+      <button id="stopPlay" class="stop">■ Stop</button>
+      <span class="pill" id="playStatus">ready</span>
+    </div>
+
+    <div class="row" style="flex-direction:column; align-items:stretch">
+      <input type="text" id="customAnswer" placeholder="Type what you heard...">
+      <div class="row">
+        <button id="checkCustom" class="secondary">Check</button>
+        <button id="revealCustom" class="secondary">Reveal answer</button>
+      </div>
+      <div class="feedback" id="customFeedback"></div>
+    </div>
+
+    <hr style="border-color:var(--line); margin:14px 0">
+
+    <h2 style="font-size:1rem">🎲 Random character quiz</h2>
+    <div class="row">
+      <label class="switch-row"><input type="checkbox" id="useLetters" checked> letters</label>
+      <label class="switch-row"><input type="checkbox" id="useDigits"> digits</label>
+      <label>Length: <input type="number" id="quizLen" min="1" max="10" value="1" style="width:60px"></label>
+    </div>
+    <div class="row">
+      <button id="newQuiz">🎲 New character</button>
+      <button id="repeatQuiz" class="secondary">🔁 Repeat</button>
+    </div>
+    <div class="row" style="flex-direction:column; align-items:stretch">
+      <input type="text" id="quizAnswer" placeholder="Type what you heard and press Enter">
+      <div class="feedback" id="quizFeedback"></div>
+    </div>
+    <div class="score">
+      <span>Correct: <b class="ok" id="scoreOk">0</b></span>
+      <span>Wrong: <b class="no" id="scoreBad">0</b></span>
+      <button class="secondary" id="resetScore" style="margin-left:auto">Reset score</button>
+    </div>
+  </div>
+
+  <!-- ===================== RIGHT SIDE: KEYING ===================== -->
+  <div class="card">
+    <h2>⌨️ Key in Morse code</h2>
+    <p class="sub" style="margin-top:0">
+      Hold <span class="kbd">Right Ctrl</span> — a short press = dot, a long press = dash.
+      A pause between presses ends a letter, a longer pause adds a space (new word).
+    </p>
+
+    <div class="row">
+      <label class="switch-row"><input type="checkbox" id="tapEnabled" checked> listen for Right Ctrl</label>
+      <span class="pill" id="tapArmStatus">active</span>
+    </div>
+    <div class="row">
+      <label>Unit duration: <b id="unitVal">150</b> ms</label>
+      <input type="range" id="unit" min="60" max="400" step="10" value="150">
+    </div>
+    <div class="status" id="tapStatus">Last symbol: —</div>
+
+    <div class="row" style="flex-direction:column; align-items:stretch">
+      <label>Current Morse sequence:</label>
+      <div class="morse-live mono" id="liveMorse">&nbsp;</div>
+    </div>
+    <div class="row" style="flex-direction:column; align-items:stretch">
+      <label>Decoded text:</label>
+      <div class="decoded mono" id="decodedText">&nbsp;</div>
+    </div>
+
+    <div class="row">
+      <button class="secondary" id="clearDecoded">🗑 Clear</button>
+      <button class="secondary" id="backspaceDecoded">⌫ Delete last character</button>
+    </div>
+
+    <div class="row">
+      <button class="secondary" id="openCheatSheet">📋 Cheat sheet (or hold Left Ctrl)</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="overlay" id="cheatOverlay">
+  <div class="cheat-panel">
+    <div class="cheat-head">
+      <h2 style="margin:0; font-size:1.15rem">📋 Cheat sheet — Morse code</h2>
+      <button class="secondary" id="closeCheatSheet">✕ Close</button>
+    </div>
+    <div class="cheat-body">
+      <div>
+        <h3 style="font-size:.95rem; color:var(--muted); margin:0 0 8px">Table</h3>
+        <div id="refTable"></div>
+      </div>
+      <div>
+        <h3 style="font-size:.95rem; color:var(--muted); margin:0 0 8px">Tree (• = dot → left, – = dash → right)</h3>
+        <div id="treeContainer" class="tree-wrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Morse code map ----------
+  const MORSE = {
+    A:'.-', B:'-...', C:'-.-.', D:'-..', E:'.', F:'..-.', G:'--.', H:'....',
+    I:'..', J:'.---', K:'-.-', L:'.-..', M:'--', N:'-.', O:'---', P:'.--.',
+    Q:'--.-', R:'.-.', S:'...', T:'-', U:'..-', V:'...-', W:'.--', X:'-..-',
+    Y:'-.--', Z:'--..',
+    '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-',
+    '5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',
+    '.':'.-.-.-', ',':'--..--', '?':'..--..', "'":'.----.', '!':'-.-.--',
+    '/':'-..-.', '(':'-.--.', ')':'-.--.-', '&':'.-...', ':':'---...',
+    ';':'-.-.-.', '=':'-...-', '+':'.-.-.', '-':'-....-', '_':'..--.-',
+    '"':'.-..-.', '$':'...-..-', '@':'.--.-.'
+  };
+  const REVERSE = {};
+  Object.keys(MORSE).forEach(k => REVERSE[MORSE[k]] = k);
+
+  const refDiv = document.getElementById('refTable');
+  (function buildRef(){
+    let html = '<table class="ref">';
+    const keys = Object.keys(MORSE);
+    const perRow = 3;
+    for(let i=0;i<keys.length;i+=perRow){
+      html += '<tr>';
+      for(let j=i;j<i+perRow && j<keys.length;j++){
+        html += `<td>${keys[j]}</td><td class="mono">${MORSE[keys[j]]}</td>`;
+      }
+      html += '</tr>';
+    }
+    html += '</table>';
+    refDiv.innerHTML = html;
+  })();
+
+  // ---------- Tree (trie) of Morse codes ----------
+  const treeContainer = document.getElementById('treeContainer');
+  (function buildTree(){
+    const root = {children:{}, label:null};
+    Object.keys(MORSE).forEach(letter => {
+      if(!/^[A-Z0-9]$/.test(letter)) return; // tree covers letters and digits only
+      let node = root;
+      for(const sym of MORSE[letter]){
+        if(!node.children[sym]) node.children[sym] = {children:{}, label:null};
+        node = node.children[sym];
+      }
+      node.label = letter;
+    });
+
+    const width = 1200, depthHeight = 74, topPad = 20;
+    const nodes = [];
+    const edges = [];
+    let maxDepth = 0;
+
+    (function walk(node, depth, xMin, xMax){
+      maxDepth = Math.max(maxDepth, depth);
+      const x = (xMin + xMax) / 2;
+      const y = topPad + depth * depthHeight;
+      nodes.push({x, y, depth, label: node.label});
+      const mid = (xMin + xMax) / 2;
+      if(node.children['.']){
+        const cx = (xMin + mid) / 2;
+        edges.push({x1:x, y1:y, x2:cx, y2:y + depthHeight, sym:'.'});
+        walk(node.children['.'], depth + 1, xMin, mid);
+      }
+      if(node.children['-']){
+        const cx = (mid + xMax) / 2;
+        edges.push({x1:x, y1:y, x2:cx, y2:y + depthHeight, sym:'-'});
+        walk(node.children['-'], depth + 1, mid, xMax);
+      }
+    })(root, 0, 0, width);
+
+    const height = topPad + (maxDepth + 1) * depthHeight + 20;
+    let svg = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet">`;
+    edges.forEach(e => {
+      svg += `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#4a5875" stroke-width="1.5"/>`;
+      const mx = (e.x1 + e.x2) / 2, my = (e.y1 + e.y2) / 2;
+      svg += `<text x="${mx}" y="${my - 4}" fill="#93a0bd" font-size="11" text-anchor="middle">${e.sym === '.' ? '•' : '–'}</text>`;
+    });
+    nodes.forEach(n => {
+      if(n.depth === 0){
+        svg += `<circle cx="${n.x}" cy="${n.y}" r="5" fill="#5b9dff"/>`;
+        return;
+      }
+      const r = n.depth >= 4 ? 11 : 14;
+      const fontSize = n.depth >= 4 ? 11 : 13;
+      svg += `<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${n.label ? '#17351f' : '#171f30'}" stroke="${n.label ? '#4fd1a5' : '#2b3652'}" stroke-width="1.5"/>`;
+      if(n.label) svg += `<text x="${n.x}" y="${n.y + fontSize/3}" fill="#4fd1a5" font-size="${fontSize}" font-weight="700" text-anchor="middle">${n.label}</text>`;
+    });
+    svg += '</svg>';
+    treeContainer.innerHTML = svg;
+  })();
+
+  // ---------- Cheat sheet overlay (Left Ctrl) ----------
+  const cheatOverlay = document.getElementById('cheatOverlay');
+  const openCheatSheetBtn = document.getElementById('openCheatSheet');
+  const closeCheatSheetBtn = document.getElementById('closeCheatSheet');
+  let cheatPinned = false; // opened by click, stays open until closed
+
+  function showCheatSheet(){ cheatOverlay.classList.add('open'); }
+  function hideCheatSheet(){ cheatOverlay.classList.remove('open'); }
+
+  window.addEventListener('keydown', (e) => {
+    if(e.code !== 'ControlLeft') return;
+    e.preventDefault();
+    showCheatSheet();
+  });
+  window.addEventListener('keyup', (e) => {
+    if(e.code !== 'ControlLeft') return;
+    e.preventDefault();
+    if(!cheatPinned) hideCheatSheet();
+  });
+
+  openCheatSheetBtn.onclick = () => { cheatPinned = true; showCheatSheet(); };
+  closeCheatSheetBtn.onclick = () => { cheatPinned = false; hideCheatSheet(); };
+  cheatOverlay.addEventListener('click', (e) => {
+    if(e.target === cheatOverlay){ cheatPinned = false; hideCheatSheet(); }
+  });
+  window.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && cheatOverlay.classList.contains('open')){
+      cheatPinned = false; hideCheatSheet();
+    }
+  });
+
+  // ---------- Audio ----------
+  let audioCtx = null;
+  function ctx(){
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function sleep(ms){
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  function tone(durationMs, freq, gainVal){
+    return new Promise(resolve => {
+      const ac = ctx();
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      const now = ac.currentTime;
+      const attack = 0.005, release = 0.005;
+      const dur = durationMs/1000;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + attack);
+      gain.gain.setValueAtTime(gainVal, now + Math.max(attack, dur - release));
+      gain.gain.linearRampToValueAtTime(0, now + dur);
+      osc.connect(gain).connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+      currentOsc = osc;
+      osc.onended = () => { currentOsc = null; resolve(); };
+    });
+  }
+
+  let currentOsc = null;
+  let playGeneration = 0;
+
+  async function playMorseText(text, wpm, freq, gainVal, onProgress){
+    const myGen = ++playGeneration;
+    const unit = 1200 / wpm; // ms, standard PARIS timing
+    const chars = text.toUpperCase().split('');
+    for(let ci=0; ci<chars.length; ci++){
+      if(myGen !== playGeneration) return false;
+      const ch = chars[ci];
+      if(onProgress) onProgress(ci);
+      if(ch === ' '){
+        await sleep(unit*7 - unit*3); // total word gap minus gap already elapsed
+        continue;
+      }
+      const code = MORSE[ch];
+      if(!code) continue;
+      for(let si=0; si<code.length; si++){
+        if(myGen !== playGeneration) return false;
+        const sym = code[si];
+        await tone(sym === '.' ? unit : unit*3, freq, gainVal);
+        if(myGen !== playGeneration) return false;
+        if(si < code.length-1) await sleep(unit); // intra-character gap
+      }
+      if(ci < chars.length-1 && chars[ci+1] !== ' ') await sleep(unit*3); // inter-character gap
+    }
+    return true;
+  }
+
+  function stopPlayback(){
+    playGeneration++;
+    if(currentOsc){
+      try{ currentOsc.stop(); }catch(e){}
+      currentOsc = null;
+    }
+  }
+
+  // ---------- Sound controls ----------
+  const wpmEl = document.getElementById('wpm');
+  const wpmVal = document.getElementById('wpmVal');
+  const freqEl = document.getElementById('freq');
+  const freqVal = document.getElementById('freqVal');
+  const volEl = document.getElementById('vol');
+  const volVal = document.getElementById('volVal');
+  wpmEl.oninput = () => wpmVal.textContent = wpmEl.value;
+  freqEl.oninput = () => freqVal.textContent = freqEl.value;
+  volEl.oninput = () => volVal.textContent = volEl.value;
+
+  function currentWpm(){ return parseInt(wpmEl.value, 10); }
+  function currentFreq(){ return parseInt(freqEl.value, 10); }
+  function currentGain(){ return parseInt(volEl.value, 10) / 100 * 0.3; }
+
+  // ---------- Type and hear ----------
+  const freeText = document.getElementById('freeText');
+  const freeMorsePreview = document.getElementById('freeMorsePreview');
+  const playFree = document.getElementById('playFree');
+  const stopFree = document.getElementById('stopFree');
+  const freeStatus = document.getElementById('freeStatus');
+
+  function textToMorse(text){
+    return text.toUpperCase().split('').map(ch => {
+      if(ch === ' ') return '/';
+      return MORSE[ch] || '';
+    }).filter(Boolean).join(' ');
+  }
+  function updateFreePreview(){
+    const m = textToMorse(freeText.value);
+    freeMorsePreview.textContent = m || ' ';
+  }
+  freeText.addEventListener('input', updateFreePreview);
+  updateFreePreview();
+
+  playFree.onclick = async () => {
+    const text = freeText.value.trim();
+    if(!text) return;
+    freeStatus.textContent = 'playing...';
+    playFree.disabled = true;
+    const ok = await playMorseText(text, currentWpm(), currentFreq(), currentGain());
+    playFree.disabled = false;
+    freeStatus.textContent = ok ? 'done' : 'stopped';
+  };
+  stopFree.onclick = () => { stopPlayback(); freeStatus.textContent = 'stopped'; playFree.disabled = false; };
+  freeText.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){ e.preventDefault(); playFree.click(); }
+  });
+
+  // ---------- Dictation: hidden random text ----------
+  const dictWords = document.getElementById('dictWords');
+  const dictDigits = document.getElementById('dictDigits');
+  const playCustom = document.getElementById('playCustom');
+  const repeatCustom = document.getElementById('repeatCustom');
+  const stopPlay = document.getElementById('stopPlay');
+  const playStatus = document.getElementById('playStatus');
+  const customAnswer = document.getElementById('customAnswer');
+  const checkCustom = document.getElementById('checkCustom');
+  const revealCustom = document.getElementById('revealCustom');
+  const customFeedback = document.getElementById('customFeedback');
+
+  let hiddenText = '';
+
+  function randomGroup(len, digits){
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' + (digits ? '0123456789' : '');
+    let s = '';
+    for(let i=0;i<len;i++) s += chars[Math.floor(Math.random()*chars.length)];
+    return s;
+  }
+  function generateHiddenText(){
+    const words = Math.max(1, Math.min(6, parseInt(dictWords.value,10) || 1));
+    const digits = dictDigits.checked;
+    const groups = [];
+    for(let i=0;i<words;i++) groups.push(randomGroup(3 + Math.floor(Math.random()*4), digits));
+    return groups.join(' ');
+  }
+
+  async function playHiddenText(){
+    customAnswer.value = '';
+    customFeedback.innerHTML = '';
+    playStatus.textContent = 'playing...';
+    playCustom.disabled = true;
+    const ok = await playMorseText(hiddenText, currentWpm(), currentFreq(), currentGain());
+    playCustom.disabled = false;
+    playStatus.textContent = ok ? 'done' : 'stopped';
+  }
+
+  playCustom.onclick = () => { hiddenText = generateHiddenText(); playHiddenText(); };
+  repeatCustom.onclick = () => { if(!hiddenText) hiddenText = generateHiddenText(); playHiddenText(); };
+  stopPlay.onclick = () => { stopPlayback(); playStatus.textContent = 'stopped'; playCustom.disabled = false; };
+
+  function compareText(target, guess){
+    target = target.toUpperCase();
+    guess = guess.toUpperCase();
+    const len = Math.max(target.length, guess.length);
+    let html = '';
+    let correct = 0;
+    for(let i=0;i<len;i++){
+      const t = target[i] || '';
+      const g = guess[i] || '';
+      if(t && t === g){ html += `<span class="c-ok">${g}</span>`; correct++; }
+      else { html += `<span class="c-no">${g || '_'}</span>`; }
+    }
+    return {html, correct, total: target.length};
+  }
+
+  checkCustom.onclick = () => {
+    const res = compareText(hiddenText, customAnswer.value.trim());
+    customFeedback.innerHTML = res.html + ` &nbsp; <span class="pill">${res.correct}/${res.total} correct</span>`;
+  };
+  revealCustom.onclick = () => {
+    customFeedback.innerHTML = `Answer: <span class="mono">${hiddenText}</span>`;
+  };
+
+  // ---------- Random character quiz ----------
+  const useLetters = document.getElementById('useLetters');
+  const useDigits = document.getElementById('useDigits');
+  const quizLen = document.getElementById('quizLen');
+  const newQuiz = document.getElementById('newQuiz');
+  const repeatQuiz = document.getElementById('repeatQuiz');
+  const quizAnswer = document.getElementById('quizAnswer');
+  const quizFeedback = document.getElementById('quizFeedback');
+  const scoreOkEl = document.getElementById('scoreOk');
+  const scoreBadEl = document.getElementById('scoreBad');
+  const resetScoreBtn = document.getElementById('resetScore');
+
+  let scoreOk = 0, scoreBad = 0;
+  let currentAnswer = '';
+
+  function randomChar(){
+    let pool = '';
+    if(useLetters.checked) pool += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    if(useDigits.checked) pool += '0123456789';
+    if(!pool) pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+
+  async function generateAndPlay(){
+    const len = Math.max(1, Math.min(10, parseInt(quizLen.value,10) || 1));
+    let s = '';
+    for(let i=0;i<len;i++) s += randomChar();
+    currentAnswer = s;
+    quizFeedback.innerHTML = '';
+    quizAnswer.value = '';
+    quizAnswer.focus();
+    await playMorseText(s, currentWpm(), currentFreq(), currentGain());
+  }
+
+  newQuiz.onclick = generateAndPlay;
+  repeatQuiz.onclick = async () => {
+    if(!currentAnswer) return generateAndPlay();
+    await playMorseText(currentAnswer, currentWpm(), currentFreq(), currentGain());
+  };
+
+  function submitQuizAnswer(){
+    if(!currentAnswer) return;
+    const guess = quizAnswer.value.trim().toUpperCase();
+    const res = compareText(currentAnswer, guess);
+    const isCorrect = guess === currentAnswer.toUpperCase();
+    if(isCorrect){ scoreOk++; } else { scoreBad++; }
+    scoreOkEl.textContent = scoreOk;
+    scoreBadEl.textContent = scoreBad;
+    quizFeedback.innerHTML = res.html + (isCorrect ? ' &nbsp;✅' : ` &nbsp;❌ (correct: <span class="mono">${currentAnswer}</span>)`);
+    setTimeout(generateAndPlay, 900);
+  }
+
+  quizAnswer.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){ e.preventDefault(); submitQuizAnswer(); }
+  });
+
+  resetScoreBtn.onclick = () => {
+    scoreOk = 0; scoreBad = 0;
+    scoreOkEl.textContent = 0; scoreBadEl.textContent = 0;
+  };
+
+  // ---------- Keying (Right Ctrl) ----------
+  const tapEnabled = document.getElementById('tapEnabled');
+  const tapArmStatus = document.getElementById('tapArmStatus');
+  const unitEl = document.getElementById('unit');
+  const unitVal = document.getElementById('unitVal');
+  const tapStatus = document.getElementById('tapStatus');
+  const liveMorse = document.getElementById('liveMorse');
+  const decodedTextEl = document.getElementById('decodedText');
+  const clearDecoded = document.getElementById('clearDecoded');
+  const backspaceDecoded = document.getElementById('backspaceDecoded');
+
+  unitEl.oninput = () => unitVal.textContent = unitEl.value;
+  tapEnabled.onchange = () => tapArmStatus.textContent = tapEnabled.checked ? 'active' : 'off';
+
+  let pressStart = null;
+  let buffer = '';
+  let decoded = '';
+  let letterTimer = null;
+  let wordTimer = null;
+  let tapOsc = null;
+
+  function unitMs(){ return parseInt(unitEl.value, 10); }
+
+  function renderLive(){
+    liveMorse.textContent = buffer.split('').map(s => s === '.' ? '·' : '—').join(' ') || ' ';
+  }
+  function renderDecoded(){
+    decodedTextEl.textContent = decoded || ' ';
+  }
+
+  function clearTimers(){
+    if(letterTimer) clearTimeout(letterTimer);
+    if(wordTimer) clearTimeout(wordTimer);
+    letterTimer = null; wordTimer = null;
+  }
+
+  function finalizeLetter(){
+    if(buffer.length){
+      const ch = REVERSE[buffer] || '?';
+      decoded += ch;
+      buffer = '';
+      renderLive();
+      renderDecoded();
+    }
+  }
+  function finalizeWord(){
+    finalizeLetter();
+    if(decoded.length && !decoded.endsWith(' ')){
+      decoded += ' ';
+      renderDecoded();
+    }
+  }
+
+  function startTapTone(){
+    const ac = ctx();
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.frequency.value = currentFreq();
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0, ac.currentTime);
+    gain.gain.linearRampToValueAtTime(currentGain(), ac.currentTime + 0.005);
+    osc.connect(gain).connect(ac.destination);
+    osc.start();
+    tapOsc = {osc, gain};
+  }
+  function stopTapTone(){
+    if(tapOsc){
+      const ac = ctx();
+      const {osc, gain} = tapOsc;
+      gain.gain.linearRampToValueAtTime(0, ac.currentTime + 0.01);
+      osc.stop(ac.currentTime + 0.02);
+      tapOsc = null;
+    }
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if(!tapEnabled.checked) return;
+    if(e.code !== 'ControlRight') return;
+    e.preventDefault();
+    if(e.repeat) return;
+    clearTimers();
+    pressStart = performance.now();
+    startTapTone();
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if(!tapEnabled.checked) return;
+    if(e.code !== 'ControlRight') return;
+    e.preventDefault();
+    if(pressStart === null) return;
+    const duration = performance.now() - pressStart;
+    pressStart = null;
+    stopTapTone();
+    const u = unitMs();
+    const sym = duration < u*2 ? '.' : '-';
+    buffer += sym;
+    renderLive();
+    tapStatus.textContent = `Last symbol: ${Math.round(duration)}ms → ${sym === '.' ? 'dot' : 'dash'}`;
+    letterTimer = setTimeout(finalizeLetter, u*3);
+    wordTimer = setTimeout(finalizeWord, u*7);
+  });
+
+  clearDecoded.onclick = () => {
+    buffer = ''; decoded = '';
+    clearTimers();
+    renderLive(); renderDecoded();
+    tapStatus.textContent = 'Last symbol: —';
+  };
+  backspaceDecoded.onclick = () => {
+    decoded = decoded.slice(0, -1);
+    renderDecoded();
+  };
+
+  renderLive(); renderDecoded();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1020;
+  color: #eef2ff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+#game-container {
+  position: fixed;
+  inset: 0;
+}
+
+#game-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#hud {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hud-item {
+  background: rgba(10, 16, 32, 0.72);
+  border: 1px solid rgba(140, 170, 255, 0.35);
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+#help-line {
+  position: fixed;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  background: rgba(10, 16, 32, 0.72);
+  border: 1px solid rgba(140, 170, 255, 0.3);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  max-width: 96vw;
+  text-align: center;
+  pointer-events: none;
+}
+
+#toasts {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.toast {
+  background: rgba(20, 30, 60, 0.92);
+  border: 1px solid #8caaff;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 14px;
+  animation: toast-in 0.18s ease-out;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#flash {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background: rgba(255, 30, 30, 0);
+  transition: background 0.1s linear;
+}
+
+#flash.on {
+  background: rgba(255, 30, 30, 0.38);
+}
+
+.card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 40;
+  width: min(560px, 92vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: rgba(8, 12, 28, 0.95);
+  border: 1px solid #8caaff;
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+
+.card h1, .card h2 {
+  margin: 0 0 10px 0;
+}
+
+.card ul {
+  margin: 10px 0 14px 18px;
+  padding: 0;
+}
+
+.card li {
+  margin: 4px 0;
+  font-size: 14px;
+}
+
+.card button {
+  font-size: 16px;
+  padding: 9px 16px;
+  border-radius: 6px;
+  border: 1px solid #cdd9ff;
+  background: #2b4bd8;
+  color: #fff;
+  cursor: pointer;
+}
+
+.card button:hover {
+  background: #3b5bf0;
+}
+
+.hidden {
+  display: none;
+}
+
+#shop-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.shop-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  background: rgba(40, 55, 110, 0.5);
+  border: 1px solid rgba(140, 170, 255, 0.3);
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+
+#touch-controls {
+  position: fixed;
+  bottom: 36px;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 10px;
+  pointer-events: none;
+  touch-action: none;
+}
+
+.touch-group {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-btn {
+  width: 68px;
+  height: 56px;
+  font-size: 14px;
+  border-radius: 10px;
+  border: 1px solid #8caaff;
+  background: rgba(30, 45, 100, 0.72);
+  color: #fff;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-btn.active {
+  background: rgba(80, 120, 255, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+  #flash {
+    transition: none;
+  }
+}
